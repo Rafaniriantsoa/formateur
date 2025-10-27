@@ -1,20 +1,14 @@
-import React from 'react'
+import React, { useState, useEffect } from 'react';
 
 const Etudiants = () => {
+  
   return (
-    <>
-      <h1 className='m-10 text-red-300'>LISTE DES ETUDIANTS</h1>
+    <div className="max-w-4xl mx-auto p-6">
+
+      <h1 className="text-3xl font-bold text-center my-8"></h1>
     
-      <main className='border bg-black h-[10vh]'>
-        
-        <section></section>
+    </div>
+  );
+};
 
-        <section></section>
-      </main>
-    
-    </>
-
-  )
-}
-
-export default Etudiants
+export default Etudiants;

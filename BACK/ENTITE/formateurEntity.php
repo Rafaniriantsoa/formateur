@@ -4,128 +4,183 @@ class FormateurEntity
 {
     function __construct() {}
 
-    public ?int $id;
+    public  $id;
 
-    public ?string $nom_prenom;
+    public  $nom_prenom;
 
-    public ?string $email;
+    public  $email;
 
-    public ?string $mot_de_passe;
+    public  $mot_de_passe;
 
-    public ?string $c_mot_de_passe;
+    public  $c_mot_de_passe;
 
-    public string $photo;
+    public  $photo;
 
-    public string $information;
+    public  $information;
 
-    public string $telephone;
+    public $telephone;
 
-    public string $adresse;
+    public  $adresse;
 
-    // GETTER & SETTER
 
-    // ID
-    public function getId(): ?int
+    
+
+    /**
+     * Get the value of id
+     */
+    public function getId()
     {
         return $this->id;
     }
 
-    public function setId(?int $id): self
+    /**
+     * Set the value of id
+     */
+    public function setId($id): self
     {
         $this->id = $id;
+
         return $this;
     }
 
-    // NOM ET PRENOM
-    public function getNomPrenom(): ?string
+    /**
+     * Get the value of nom_prenom
+     */
+    public function getNomPrenom()
     {
         return $this->nom_prenom;
     }
 
-    public function setNomPrenom(?string $nom_prenom): self
+    /**
+     * Set the value of nom_prenom
+     */
+    public function setNomPrenom($nom_prenom): self
     {
         $this->nom_prenom = $nom_prenom;
+
         return $this;
     }
 
-    // EMAIL
-    public function getEmail(): ?string
+    /**
+     * Get the value of email
+     */
+    public function getEmail()
     {
         return $this->email;
     }
 
-    public function setEmail(?string $email): self
+    /**
+     * Set the value of email
+     */
+    public function setEmail($email): self
     {
         $this->email = $email;
+
         return $this;
     }
 
-    // MOT DE PASSE
-    public function getMotDePasse(): ?string
+    /**
+     * Get the value of mot_de_passe
+     */
+    public function getMotDePasse()
     {
         return $this->mot_de_passe;
     }
 
-
-    public function setMotDePasse(?string $mot_de_passe): self
+    /**
+     * Set the value of mot_de_passe
+     */
+    public function setMotDePasse($mot_de_passe): self
     {
         $this->mot_de_passe = $mot_de_passe;
+
         return $this;
     }
 
-
-    // CONFIRMATION MOT DE PASSE
-    public function getCMotDePasse(): ?string {
+    /**
+     * Get the value of c_mot_de_passe
+     */
+    public function getCMotDePasse()
+    {
         return $this->c_mot_de_passe;
     }
 
-    public function setCMotDePasse(?string $c_mot_de_passe): self {
+    /**
+     * Set the value of c_mot_de_passe
+     */
+    public function setCMotDePasse($c_mot_de_passe): self
+    {
         $this->c_mot_de_passe = $c_mot_de_passe;
+
         return $this;
     }
 
-    // PHOTO
-    public function getPhoto(): string {
+    /**
+     * Get the value of photo
+     */
+    public function getPhoto()
+    {
         return $this->photo;
     }
 
-    public function setPhoto(string $photo): self {
+    /**
+     * Set the value of photo
+     */
+    public function setPhoto($photo): self
+    {
         $this->photo = $photo;
+
         return $this;
     }
 
-    // INFORMATION
-    public function getInformation(): string {
+    /**
+     * Get the value of information
+     */
+    public function getInformation()
+    {
         return $this->information;
     }
 
-    // INFORMATION
-    public function setInformation(string $information): self {
+    /**
+     * Set the value of information
+     */
+    public function setInformation($information): self
+    {
         $this->information = $information;
+
         return $this;
     }
 
-    // TELEPHONE
-    public function getTelepphone(): string
+    /**
+     * Get the value of telephone
+     */
+    public function getTelephone()
     {
         return $this->telephone;
     }
 
-
-    public function setTelepphone(string $telepphone): self
+    /**
+     * Set the value of telephone
+     */
+    public function setTelephone($telephone): self
     {
-        $this->telephone = $telepphone;
+        $this->telephone = $telephone;
 
         return $this;
     }
 
-    // ADRESSE
-    public function getAdresse(): string
+    /**
+     * Get the value of adresse
+     */
+    public function getAdresse()
     {
         return $this->adresse;
     }
 
-    public function setAdresse(string $adresse): self
+    /**
+     * Set the value of adresse
+     */
+    public function setAdresse($adresse): self
     {
         $this->adresse = $adresse;
 

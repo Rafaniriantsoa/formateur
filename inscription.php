@@ -18,7 +18,7 @@
         </div>
 
         <!-- Formulaire -->
-        <form id="registerForm" class="p-6 space-y-5" enctype="multipart/form-data" >
+        <form id="registerForm" class="p-6 space-y-5" >
 
             <!-- Nom complet -->
             <div>
@@ -78,27 +78,6 @@
                     <i class="fas fa-lock absolute right-3 top-3.5 text-gray-400"></i>
                 </div>
                 <!-- <p id="confirmPasswordError" class="text-red-500 text-xs mt-1 hidden"></p> -->
-            </div>
-
-            <!-- Photo de profil -->
-            <div>
-                <label for="photo" class="block text-sm font-medium text-gray-700 mb-1">Photo de profil</label>
-                <!-- <input type="file" id="photo" name="photo" class="border"> -->
-                <div class="flex items-center space-x-4">
-                    <div class="relative">
-                        <input type="file" id="photo" name="photo" accept="image/*" class="hidden">
-                        <label for="photo" class="cursor-pointer">
-                            <div id="imagePreview"
-                                class="w-20 h-20 rounded-full bg-gray-200 border-2 border-dashed border-gray-400 flex items-center justify-center text-gray-500 hover:bg-gray-300 transition">
-                                <i class="fas fa-user text-xl"></i>
-                            </div>
-                        </label>
-                    </div>
-                    <div>
-                        <p class="text-sm text-gray-600">Cliquez pour sélectionner une image</p>
-                        <p class="text-xs text-gray-500">Ajoutez une photo pour vous représenter</p>
-                    </div>
-                </div>
             </div>
 
             <!-- Bouton d'inscription -->

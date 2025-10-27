@@ -18,11 +18,14 @@ require '../commun_service.php';
 if (isset($_FILES) && is_array($_FILES)) {
 
     if (isset($_FILES['photo']['name'])) {
+
         $dirImage = "../../FICHIER/PHOTO/" . $_FILES['photo']['name'];
         $save = move_uploaded_file($_FILES['photo']['tmp_name'], $dirImage);
         if ($save) {
+            $formateur->setPhoto($_FILES['photo']['name']);
             produceResult($_FILES);
         } else {
+            $formateur->setPhoto('');
             produceError("Problème de stockage de l'image");
         }
     } else {

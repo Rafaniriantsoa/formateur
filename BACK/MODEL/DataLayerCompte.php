@@ -23,8 +23,8 @@ class DataLayerCompte
     // CREATION DU COMPTE FORMATEUR
     function creationCompte(FormateurEntity $formateur)
     {
-        $sql = "INSERT INTO `plateforme`.`formateur`(`nom_prenom`, `email`, `mot_de_passe`, `c_mot_de_passe`, `photo`)
-                VALUES(:nom_prenom, :email, :mot_de_passe, :c_mot_de_passe, :photo)";
+        $sql = "INSERT INTO `plateforme`.`formateur`(`nom_prenom`, `email`, `mot_de_passe`, `c_mot_de_passe`)
+                VALUES(:nom_prenom, :email, :mot_de_passe, :c_mot_de_passe)";
 
         try {
 
@@ -38,9 +38,7 @@ class DataLayerCompte
 
                     ':mot_de_passe' => sha1($formateur->getMotDePasse()),
 
-                    ':c_mot_de_passe' => sha1($formateur->getCMotDePasse()),
-
-                    ':photo' => $formateur->getPhoto()
+                    ':c_mot_de_passe' => sha1($formateur->getCMotDePasse())
                 ]
             );
 

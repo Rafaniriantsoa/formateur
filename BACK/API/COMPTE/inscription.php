@@ -26,7 +26,6 @@ if (
         $formateur->setEmail($_REQUEST['email']);
         $formateur->setMotDePasse($_REQUEST['mot_de_passe']);
         $formateur->setCMotDePasse($_REQUEST['c_mot_de_passe']);
-        $formateur->setPhoto($_REQUEST['photo']);
 
         $dataFormateur = $db->siFormateurExiste($formateur);
 

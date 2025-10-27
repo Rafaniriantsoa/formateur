@@ -13,46 +13,81 @@ session_start();
 
 $db = new DataLayerProfil();
 
-
 if (isset($_SESSION['id_formateur'])) {
 
-
     if (
-        isset($_REQUEST['nom_prenom']) && !empty($_REQUEST['nom_prenom']) &&
-        isset($_REQUEST['email']) && !empty($_REQUEST['email'])
+        isset($_POST['nom_prenom']) && !empty($_POST['nom_prenom']) &&
+        isset($_POST['email']) && !empty($_POST['email'])
     ) {
-        if ($_REQUEST['mot_de_passe'] !== $_REQUEST['c_mot_de_passe']) {
-            produceError("Vérifier bien le mot de passe et la confiramtion du mot de passe !");
-        }else {
 
+        if (
+            ($_POST['mot_de_passe']) !== ($_POST['c_mot_de_passe'])
+        ) {
+            produceError("Les mots de passe ne correspondent pas !");
+        } else {
+            // if ($_POST['mot_de_passe'] === $_POST['c_mot_de_passe']) {
 
             $formateur = new FormateurEntity();
-
             $formateur->setId($_SESSION['id_formateur']);
+            $formateur->setNomPrenom($_POST['nom_prenom']);
+            $formateur->setEmail($_POST['email']);
+            $formateur->setTelephone($_POST['telephone'] ?? '');
+            $formateur->setAdresse($_POST['adresse'] ?? '');
+            $formateur->setInformation($_POST['information'] ?? '');
+            $formateur->setMotDePasse(sha1($_POST['mot_de_passe']));
+            $formateur->setCMotDePasse(sha1($_POST['c_mot_de_passe']));
 
-            $formateur->setNomPrenom($_REQUEST['nom_prenom']);
+            
 
-            $formateur->setEmail($_REQUEST['email']);
+            // Gestion de l'upload de photo
+            if (isset($_FILES['photo']) && $_FILES['photo']['error'] === UPLOAD_ERR_OK) {
+                $uploadDir = '../../FICHIER/IMAGES/';
 
-            // $formateur->setPhoto($_REQUEST['photo']);
+                // Créer le dossier s'il n'existe pas
+                if (!is_dir($uploadDir)) {
+                    mkdir($uploadDir, 0777, true);
+                }
 
-            $formateur->setTelepphone($_REQUEST['telephone']);
+                // Validation du type de fichier
+                $allowedTypes = ['image/jpeg', 'image/png', 'image/gif'];
+                $fileType = $_FILES['photo']['type'];
 
-            $formateur->setAdresse($_REQUEST['adresse']);
+                if (!in_array($fileType, $allowedTypes)) {
+                    produceError("Type de fichier non autorisé. Seuls JPEG, PNG et GIF sont acceptés.");
+                    exit;
+                }
 
-            $formateur->setInformation($_REQUEST['information']);
+                // Validation de la taille (5MB max)
+                if ($_FILES['photo']['size'] > 5 * 1024 * 1024) {
+                    produceError("La taille de l'image ne doit pas dépasser 5MB.");
+                    exit;
+                }
 
-            $formateur->setMotDePasse(sha1($_REQUEST['mot_de_passe']));
+                // Générer un nom de fichier unique
+                $extension = pathinfo($_FILES['photo']['name'], PATHINFO_EXTENSION);
+                $fileName = time() . '_photo_.' . $extension;
+                $uploadFile = $uploadDir . $fileName;
 
-            $formateur->setCMotDePasse(sha1($_REQUEST['c_mot_de_passe']));
+                if (move_uploaded_file($_FILES['photo']['tmp_name'], $uploadFile)) {
+                    $formateur->setPhoto($fileName);
+                } else {
+                    produceError("Erreur lors de l'upload de la photo.");
+                    exit;
+                }
+            }
 
             $modifierProfil = $db->modifierProfil($formateur);
 
-           produceResult("Modification avecooo succès"); // io no alefa an @ API
+            if ($modifierProfil) {
+                produceResult("Modification effectuée avec succès");
+            } else {
+                produceError("Erreur lors de la modification du profil");
+            }
+            // }
         }
     } else {
-        produceError("Votre nom et email sont obligatoire"); // io no alefa any @ API
+        produceError("Le nom et l'email sont obligatoires");
     }
 } else {
-    produceError("Pas de formateur connecté"); // io no alefa any @ API
+    produceError("Aucun formateur connecté");
 }

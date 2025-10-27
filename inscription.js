@@ -1,6 +1,6 @@
 // URL de votre API PHP
 const API_URL = 'http://localhost/PLATEFORME/FORMATEURS/BACK/API/COMPTE/inscription.php';
-const API_PHOTO = 'http://localhost/PLATEFORME/FORMATEURS/BACK/API/COMPTE/photo.php';
+// const API_PHOTO = 'http://localhost/PLATEFORME/FORMATEURS/BACK/API/COMPTE/fichier.php';
 
 // Éléments du DOM
 const registerForm = document.getElementById('registerForm');
@@ -8,24 +8,9 @@ const submitBtn = document.getElementById('submitBtn');
 const btnText = document.getElementById('btnText');
 const btnSpinner = document.getElementById('btnSpinner');
 const messageDiv = document.getElementById('message');
-const profilePictureInput = document.getElementById('photo');
-const imagePreview = document.getElementById('imagePreview');
 
 // Écouteurs d'événements
-profilePictureInput.addEventListener('change', handleImagePreview);
 registerForm.addEventListener('submit', handleFormSubmit);
-
-// Aperçu de l'image sélectionnée
-function handleImagePreview(event) {
-    const file = event.target.files[0];
-    if (file) {
-        const reader = new FileReader();
-        reader.onload = function (e) {
-            imagePreview.innerHTML = `<img src="${e.target.result}" class="w-full h-full rounded-full object-cover" alt="Aperçu">`;
-        };
-        reader.readAsDataURL(file);
-    }
-}
 
 // Affichage des erreurs
 function showError(elementId, message) {
@@ -51,23 +36,7 @@ async function handleFormSubmit(event) {
     event.preventDefault();
 
     // Récupération des données du formulaire
-    const formData = new FormData();
-    const formDataPhoto = new FormData()
-    // Ajouter les champs texte
-    formData.append('nom_prenom', document.getElementById('nom_prenom').value);
-    formData.append('email', document.getElementById('email').value);
-    formData.append('mot_de_passe', document.getElementById('mot_de_passe').value);
-    formData.append('c_mot_de_passe', document.getElementById('c_mot_de_passe').value);
-
-    const profilePicture = document.getElementById('photo').files[0];
-    if (profilePicture) {
-        formData.append('photo', profilePicture.name);
-        formDataPhoto.append('photo', profilePicture)
-        // formData.append('photo', profilePicture);
-    }
-    else {
-        formData.append('photo', '');
-    }
+    const formData = new FormData(event.target);
 
     // État de chargement
     submitBtn.disabled = true;
@@ -75,10 +44,6 @@ async function handleFormSubmit(event) {
     btnSpinner.classList.remove('hidden');
 
     try {
-
-        // Envoi des données à l'API
-
-
         const response = await fetch(API_URL, {
             method: 'POST',
             body: formData
@@ -88,17 +53,9 @@ async function handleFormSubmit(event) {
 
         if (result.status == 200) {
 
-            fetch(API_PHOTO, {
-                method: 'POST',
-                body: formDataPhoto
-            });
-
             showMessage('Inscription réussie !', 'success');
 
             registerForm.reset();
-            imagePreview.innerHTML = '<i class="fas fa-user text-xl"></i>';
-
-            // Redirection après succès
             setTimeout(() => {
                 window.location.href = 'http://localhost:5173/';
             }, 2000);

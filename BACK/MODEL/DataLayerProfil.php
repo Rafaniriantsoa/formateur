@@ -46,7 +46,7 @@ class DataLayerProfil
                 $formateur->setEmail($data->email);
                 // $formateur->setPhoto($data->photo);
                 $formateur->setInformation($data->information);
-                $formateur->setTelepphone($data->telephone);
+                $formateur->setTelephone($data->telephone);
                 $formateur->setAdresse($data->adresse);
                 // $formateur->setMotDePasse($data->mot_de_passe);
                 // $formateur->setCMotDePasse($data->c_mot_de_passe);
@@ -77,7 +77,7 @@ class DataLayerProfil
 
             " information = " . "'" . $formateur->getInformation() . "'," .
 
-            " telephone = " . "'" . $formateur->getTelepphone() . "'," .
+            " telephone = " . "'" . $formateur->getTelephone() . "'," .
 
             " adresse = " . "'" . $formateur->getAdresse() . "'," .
 

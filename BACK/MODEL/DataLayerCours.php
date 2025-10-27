@@ -21,8 +21,8 @@ class DataLayerCours
     // CREATION DU COURS
     function creationCours(CoursEntity $cours)
     {
-        $sql = "INSERT INTO `plateforme`.`cours`(`titre`, `description`, `id_formateur`)
-                VALUES(:titre, :description, :id_formateur)";
+        $sql = "INSERT INTO `plateforme`.`cours`(`titre`, `description`, `id_formateur`, `contenu`, `photo`)
+                VALUES(:titre, :description, :id_formateur, :contenu, :photo)";
 
         try {
 
@@ -35,6 +35,10 @@ class DataLayerCours
                     ':description' => $cours->getDescription(),
 
                     ':id_formateur' => $cours->getIdFormateur(),
+
+                    ':contenu' => $cours->getContenu(),
+
+                    ':photo' => $cours->getPhoto()
                 ]
             );
 
@@ -77,6 +81,10 @@ class DataLayerCours
 
                 $cours->setIdFormateur($data->id_formateur);
 
+                $cours->setContenu($data->contenu);
+
+                $cours->setPhoto($data->photo);
+
                 $coursList[] = $cours;
             }
 
@@ -101,7 +109,11 @@ class DataLayerCours
 
             " titre = " . "'" . $cours->getTitre() . "'," .
 
-            " description = " . "'" . $cours->getDescription() . "'" .
+            " description = " . "'" . $cours->getDescription() . "'," .
+
+            " contenu = " . "'" . $cours->getContenu() . "'," .
+
+            " photo = " . "'" . $cours->getPhoto() . "'" .
 
             " WHERE id = " . "'" . $cours->getId() . "'" .
 

@@ -26,7 +26,7 @@ if (isset($_SESSION['id_formateur'])) {
     if ($dataAuth) {
         produceResult($dataAuth);
     }else{
-        produceResult("Pas de cours créés");
+        produceResult('');
     }
 
 } else {

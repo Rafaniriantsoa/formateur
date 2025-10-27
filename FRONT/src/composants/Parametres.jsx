@@ -6,15 +6,18 @@ const Parametres = () => {
     const [loading, setLoading] = useState(false)
     const [message, setMessage] = useState('')
     const [photoPreview, setPhotoPreview] = useState('')
+    const [photoFile, setPhotoFile] = useState(null)
     const fileInputRef = useRef(null)
 
+    // URL de base pour les requêtes API
+    const API_BASE_URL = 'http://localhost/PLATEFORME/FORMATEURS/BACK/API/PROFIL'
 
-    // HANAO RECUPERATION DES DONNEES AVY ANY AMIN'NY BDD
+    // Récupération des données depuis la BDD
     useEffect(() => {
-        const recuperer = async () => {
+        const recupererProfil = async () => {
             try {
                 const reponse = await axios.get(
-                    'http://localhost/PLATEFORME/FORMATEURS/BACK/API/PROFIL/recupererProfil.php',
+                    `${API_BASE_URL}/recupererProfil.php`,
                     {
                         withCredentials: true
                     }
@@ -24,24 +27,42 @@ const Parametres = () => {
                     setProfil(reponse.data.result)
                     // Si une photo existe, l'utiliser pour l'aperçu
                     if (reponse.data.result.photo) {
-                        setPhotoPreview(reponse.data.result.photo)
+                        // Construire l'URL complète de la photo
+                        const photoUrl = `http://localhost/PLATEFORME/FORMATEURS/BACK/FICHIER/IMAGES/${reponse.data.result.photo}`
+                        setPhotoPreview(photoUrl)
                     }
                 } else {
-                    console.log('erreur de récupération')
+                    console.log('Erreur de récupération du profil')
+                    setMessage('Erreur lors de la récupération du profil')
                 }
             } catch (error) {
                 console.error('Erreur:', error)
+                setMessage('Erreur de connexion au serveur')
             }
         }
 
-        recuperer()
+        recupererProfil()
     }, [])
 
-
-    // HO AN'NY PHOTO DE PROFIL
+    // Gestion de la photo de profil
     const handlePhotoChange = (e) => {
         const file = e.target.files[0]
         if (file) {
+            // Validation de la taille (5MB max)
+            if (file.size > 5 * 1024 * 1024) {
+                setMessage('La taille de l\'image ne doit pas dépasser 5MB')
+                return
+            }
+
+            // Validation du type de fichier
+            const allowedTypes = ['image/jpeg', 'image/png', 'image/gif']
+            if (!allowedTypes.includes(file.type)) {
+                setMessage('Type de fichier non autorisé. Seuls JPEG, PNG et GIF sont acceptés.')
+                return
+            }
+
+            setPhotoFile(file)
+            
             // Créer un aperçu local de la nouvelle image
             const reader = new FileReader()
             reader.onload = (e) => {
@@ -58,9 +79,10 @@ const Parametres = () => {
 
         const formData = new FormData(e.target)
 
+
         try {
             const response = await axios.post(
-                'http://localhost/PLATEFORME/FORMATEURS/BACK/API/PROFIL/modifierProfil.php',
+                `${API_BASE_URL}/modifierProfil.php`,
                 formData,
                 {
                     withCredentials: true,
@@ -68,14 +90,34 @@ const Parametres = () => {
                         'Content-Type': 'multipart/form-data'
                     }
                 }
-            );
+            )
 
             console.log('Réponse:', response.data)
-            setMessage(response.data.result)
+            
+            if (response.data.status === 200) {
+                setMessage(response.data.result)
+                // Mettre à jour les données du profil après modification réussie
+                if (response.data.newData) {
+                    setProfil(response.data.newData)
+                }
+                
+                
+                
+                // Réinitialiser le fichier photo
+                setPhotoFile(null)
+            } else {
+                setMessage(response.data.result || 'Erreur lors de la modification')
+            }
 
         } catch (error) {
             console.error('Erreur envoi:', error)
-            setMessage('Erreur lors de la modification')
+            if (error.response && error.response.data) {
+                setMessage(error.response.data.result || 'Erreur lors de la modification')
+            } else if (error.request) {
+                setMessage('Erreur de connexion au serveur')
+            } else {
+                setMessage('Erreur inattendue')
+            }
         } finally {
             setLoading(false)
         }
@@ -83,6 +125,15 @@ const Parametres = () => {
 
     const triggerFileInput = () => {
         fileInputRef.current?.click()
+    }
+
+    // Réinitialiser la photo
+    const handleRemovePhoto = () => {
+        setPhotoPreview('')
+        setPhotoFile(null)
+        if (fileInputRef.current) {
+            fileInputRef.current.value = ''
+        }
     }
 
     return (
@@ -114,9 +165,7 @@ const Parametres = () => {
 
                                 {/* Aperçu Photo */}
                                 <div className="relative mx-auto lg:mx-0 w-48 h-48 mb-6">
-                                    <div
-                                        className="w-full h-full rounded-2xl border-4 border-white border-opacity-20 bg-gray-200 flex items-center justify-center overflow-hidden shadow-lg"
-                                    >
+                                    <div className="w-full h-full rounded-2xl border-4 border-white border-opacity-20 bg-gray-200 flex items-center justify-center overflow-hidden shadow-lg">
                                         {photoPreview ? (
                                             <img
                                                 src={photoPreview}
@@ -142,41 +191,67 @@ const Parametres = () => {
                                     </div>
                                 </div>
 
-                                {/* Bouton Upload Photo */}
-                                <input
-                                    type="file"
-                                    ref={fileInputRef}
-                                    onChange={handlePhotoChange}
-                                    name="photo"
-                                    accept="image/*"
-                                    className="hidden"
-                                />
-                                <button
-                                    type="button"
-                                    onClick={triggerFileInput}
-                                    className="w-full bg-white bg-opacity-20 hover:bg-opacity-30 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-200 backdrop-blur-sm border border-white border-opacity-30 flex items-center justify-center space-x-2"
-                                >
-                                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-                                    </svg>
-                                    <span>Changer la photo</span>
-                                </button>
-
-                                <p className="text-blue-200 text-sm mt-3 text-center lg:text-left">
-                                    PNG, JPG jusqu'à 5MB
-                                </p>
+                                {/* Boutons Photo */}
+                                <div className="space-y-3">
+                                    <input
+                                        type="file"
+                                        ref={fileInputRef}
+                                        onChange={handlePhotoChange}
+                                        name="photo"
+                                        accept="image/*"
+                                        className="hidden"
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={triggerFileInput}
+                                        className="w-full bg-white bg-opacity-20 hover:bg-opacity-30 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-200 backdrop-blur-sm border border-white border-opacity-30 flex items-center justify-center space-x-2"
+                                    >
+                                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                                        </svg>
+                                        <span>Changer la photo</span>
+                                    </button>
+                                    
+                                    {photoPreview && (
+                                        <button
+                                            type="button"
+                                            onClick={handleRemovePhoto}
+                                            className="w-full bg-red-500 bg-opacity-20 hover:bg-opacity-30 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-200 backdrop-blur-sm border border-red-300 border-opacity-30 flex items-center justify-center space-x-2"
+                                        >
+                                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                            </svg>
+                                            <span>Supprimer la photo</span>
+                                        </button>
+                                    )}
+                                </div>
                             </div>
 
-                            {/* Statistiques (optionnel) */}
-                            <div className="mt-auto pt-8 border-t border-blue-500 border-opacity-30">
+                            {/* Statistiques */}
+                            {/* <div className="mt-auto pt-8 border-t border-blue-500 border-opacity-30">
                                 <div className="flex justify-between text-blue-200 text-sm">
                                     <span>Profil complété</span>
-                                    <span className="font-semibold">75%</span>
+                                    <span className="font-semibold">
+                                        {(() => {
+                                            const fields = ['nom_prenom', 'email', 'telephone', 'adresse', 'information', 'photo'];
+                                            const completed = fields.filter(field => profil[field]).length;
+                                            return `${Math.round((completed / fields.length) * 100)}%`;
+                                        })()}
+                                    </span>
                                 </div>
                                 <div className="w-full bg-blue-500 bg-opacity-30 rounded-full h-2 mt-2">
-                                    <div className="bg-white rounded-full h-2 w-3/4"></div>
+                                    <div 
+                                        className="bg-white rounded-full h-2 transition-all duration-500"
+                                        style={{ 
+                                            width: `${(() => {
+                                                const fields = ['nom_prenom', 'email', 'telephone', 'adresse', 'information', 'photo'];
+                                                const completed = fields.filter(field => profil[field]).length;
+                                                return (completed / fields.length) * 100;
+                                            })()}%` 
+                                        }}
+                                    ></div>
                                 </div>
-                            </div>
+                            </div> */}
                         </div>
 
                         {/* Formulaire Principal */}
@@ -204,7 +279,7 @@ const Parametres = () => {
                                                 defaultValue={profil.nom_prenom || ''}
                                                 className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 bg-gray-50"
                                                 placeholder="Votre nom complet"
-                                            // required
+                                                required
                                             />
                                         </div>
 
@@ -214,13 +289,13 @@ const Parametres = () => {
                                                 Email *
                                             </label>
                                             <input
-                                                type="email"
+                                                type="text"
                                                 id="email"
                                                 name="email"
                                                 defaultValue={profil.email || ''}
                                                 className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 bg-gray-50"
                                                 placeholder="votre@email.com"
-                                            // required
+                                                
                                             />
                                         </div>
 
@@ -328,12 +403,13 @@ const Parametres = () => {
 
                                 {/* Message de statut */}
                                 {message && (
-                                    <div className={`p-4 rounded-xl border-l-4 ${message.includes('succès')
-                                        ? 'bg-green-50 text-green-800 border-green-500'
-                                        : 'bg-red-50 text-red-800 border-red-500'
-                                        }`}>
+                                    <div className={`p-4 rounded-xl border-l-4 ${
+                                        message.includes('succès') || message.includes('effectuée') 
+                                            ? 'bg-green-50 text-green-800 border-green-500' 
+                                            : 'bg-red-50 text-red-800 border-red-500'
+                                    }`}>
                                         <div className="flex items-center">
-                                            {message.includes('succès') ? (
+                                            {message.includes('succès') || message.includes('effectuée') ? (
                                                 <svg className="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
                                                     <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                                                 </svg>
@@ -342,7 +418,7 @@ const Parametres = () => {
                                                     <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
                                                 </svg>
                                             )}
-                                            {message}
+                                            <span>{message}</span>
                                         </div>
                                     </div>
                                 )}
