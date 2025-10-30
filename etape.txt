@@ -85,3 +85,9 @@ http://localhost/PLATEFORME/FORMATEURS/BACK/API/CHAPITRE/choisirChapitre.php?id=
 RESAKA TABLEAU DE BORD
 accesRapide:
 http://localhost/PLATEFORME/FORMATEURS/BACK/API/TABLEAU_BORD/accesRapide.php
+
+
+RESAKA QUIZ
+http://localhost/PLATEFORME/FORMATEURS/BACK/API/QUIZ/quiz.php
+
+

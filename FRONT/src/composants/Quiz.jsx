@@ -1,77 +1,113 @@
 import React, { useState, useEffect } from 'react';
+import { X } from 'lucide-react'
 
-const Quiz = ({ onClose }) => {
+const Quiz = ({ onClose, titreCours, idCours }) => {
   const [question, setQuestion] = useState('');
   const [answers, setAnswers] = useState(['', '', '', '']);
   const [correctAnswer, setCorrectAnswer] = useState(0);
   const [quizzes, setQuizzes] = useState([]);
   const [message, setMessage] = useState('');
 
-  // Charger les quiz depuis le localStorage au montage
-  useEffect(() => {
-    const savedQuizzes = localStorage.getItem('quizzes');
-    if (savedQuizzes) {
-      setQuizzes(JSON.parse(savedQuizzes));
+  // État pour stocker la liste des tâches
+  const [tasks, setTasks] = useState([]);
+  // État pour stocker la nouvelle tâche en cours de saisie
+  const [newTask, setNewTask] = useState('');
+  // État pour suivre la tâche sélectionnée
+  const [selectedTask, setSelectedTask] = useState(null);
+
+  // Fonction pour ajouter une nouvelle tâche
+  const addTask = () => {
+    if (newTask.trim() !== '') {
+      // Crée un nouvel objet tâche avec un ID unique, le texte, et un état non complété
+      const task = {
+        id: Date.now(), // Utilise le timestamp comme ID unique
+        text: newTask,
+        isCorrect: false // Indique si c'est la "bonne réponse"
+      };
+      // Ajoute la nouvelle tâche au début du tableau
+      setTasks([task, ...tasks]);
+      // Réinitialise le champ de saisie
+      setNewTask('');
     }
-  }, []);
-
-  // Sauvegarder les quiz dans le localStorage à chaque modification
-  useEffect(() => {
-    localStorage.setItem('quizzes', JSON.stringify(quizzes));
-  }, [quizzes]);
-
-  const handleQuestionChange = (e) => {
-    setQuestion(e.target.value);
-    setMessage('');
   };
 
-  const handleAnswerChange = (index, value) => {
-    const newAnswers = [...answers];
-    newAnswers[index] = value;
-    setAnswers(newAnswers);
-    setMessage('');
+  // Fonction pour supprimer une tâche
+  const deleteTask = (id) => {
+    setTasks(tasks.filter(task => task.id !== id));
+    // Si la tâche supprimée était sélectionnée, on désélectionne
+    if (selectedTask && selectedTask.id === id) {
+      setSelectedTask(null);
+    }
   };
 
-  const handleCorrectAnswerChange = (index) => {
-    setCorrectAnswer(index);
+  // Fonction pour sélectionner une tâche comme "bonne réponse"
+  const selectAsCorrect = (task) => {
+    // D'abord, on désélectionne toutes les tâches
+    const updatedTasks = tasks.map(t => ({ ...t, isCorrect: false }));
+    // Ensuite, on marque la tâche sélectionnée comme correcte
+    const finalTasks = updatedTasks.map(t =>
+      t.id === task.id ? { ...t, isCorrect: true } : t
+    );
+    setTasks(finalTasks);
+    setSelectedTask(task);
   };
 
-  const handleAddQuiz = () => {
-    if (question.trim() === '') {
-      setMessage('Veuillez saisir une question');
+  // Fonction pour gérer la soumission du formulaire
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    addTask();
+  };
+
+  // Fonction pour créer le quiz final
+  const createQuiz = () => {
+    // Vérifier qu'il y a au moins une tâche avec une bonne réponse sélectionnée
+    const correctTasks = tasks.filter(task => task.isCorrect);
+    
+    if (tasks.length === 0) {
+      setMessage('Veuillez ajouter au moins une question au quiz.');
       return;
     }
 
-    const filteredAnswers = answers.filter(answer => answer.trim() !== '');
-    if (filteredAnswers.length < 2) {
-      setMessage('Veuillez saisir au moins deux réponses');
+    if (correctTasks.length === 0) {
+      setMessage('Veuillez sélectionner une bonne réponse pour au moins une question.');
       return;
     }
 
+    // Créer l'objet quiz
     const newQuiz = {
       id: Date.now(),
-      question: question.trim(),
-      answers: filteredAnswers,
-      correctAnswer: correctAnswer
+      titre: `Quiz - ${titreCours}`,
+      idCours: idCours,
+      dateCreation: new Date().toLocaleDateString('fr-FR'),
+      questions: tasks.map(task => ({
+        id: task.id,
+        question: task.text,
+        estCorrecte: task.isCorrect
+      }))
     };
 
-    setQuizzes([...quizzes, newQuiz]);
-    setQuestion('');
-    setAnswers(['', '', '', '']);
-    setCorrectAnswer(0);
-    setMessage('Quiz ajouté avec succès!');
+    // Ajouter le quiz à la liste
+    setQuizzes([newQuiz, ...quizzes]);
+    
+    // Afficher un message de succès
+    setMessage('Quiz créé avec succès !');
+    
+    // Réinitialiser les tâches
+    setTasks([]);
+    
+    // Scroll vers la section des quiz créés
+    setTimeout(() => {
+      const quizSection = document.getElementById('quiz-created-section');
+      if (quizSection) {
+        quizSection.scrollIntoView({ behavior: 'smooth' });
+      }
+    }, 100);
   };
 
-  const handleDeleteQuiz = (id) => {
-    setQuizzes(quizzes.filter(quiz => quiz.id !== id));
-    setMessage('Quiz supprimé avec succès!');
-  };
-
-  const clearForm = () => {
-    setQuestion('');
-    setAnswers(['', '', '', '']);
-    setCorrectAnswer(0);
-    setMessage('');
+  // Fonction pour supprimer un quiz
+  const deleteQuiz = (quizId) => {
+    setQuizzes(quizzes.filter(quiz => quiz.id !== quizId));
+    setMessage('Quiz supprimé avec succès.');
   };
 
   return (
@@ -79,196 +115,204 @@ const Quiz = ({ onClose }) => {
       <div className="bg-white rounded-xl w-full max-w-6xl max-h-[95vh] overflow-y-auto">
         {/* En-tête avec bouton fermer */}
         <div className="sticky top-0 bg-white border-b border-gray-200 p-4 flex justify-between items-center">
-          <h1 className="text-2xl font-bold text-gray-800">Créateur de Quiz</h1>
+          <h1 className="text-2xl font-bold text-gray-800">Créateur de Quiz du cours {titreCours} {idCours}</h1>
           <button
             onClick={onClose}
             className="bg-red-500 hover:bg-red-600 text-white w-8 h-8 rounded-full flex items-center justify-center transition duration-200"
           >
-            ×
+            <X />
           </button>
         </div>
 
         <div className="p-6">
           {message && (
             <div className={`p-3 mb-4 rounded-lg ${message.includes('succès')
-                ? 'bg-green-100 text-green-800 border border-green-200'
-                : 'bg-red-100 text-red-800 border border-red-200'
+              ? 'bg-green-100 text-green-800 border border-green-200'
+              : 'bg-red-100 text-red-800 border border-red-200'
               }`}>
               {message}
             </div>
           )}
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            {/* Colonne gauche - Formulaire de création */}
-            <div className="bg-gray-50 p-6 rounded-lg shadow-md">
-              <h2 className="text-xl font-bold mb-6 text-gray-800 border-b pb-2">
-                Créer un nouveau quiz
-              </h2>
+          <div className="max-w-4xl mx-auto">
+            {/* Section création de questions */}
+            <div className="mb-8">
+              <h2 className="text-xl font-bold text-gray-800 mb-4">Créer vos questions</h2>
+              
+              {/* Conteneur principal */}
+              <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-200">
+                {/* Formulaire d'ajout de tâche */}
+                <form onSubmit={handleSubmit} className="mb-6">
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={newTask}
+                      onChange={(e) => setNewTask(e.target.value)}
+                      placeholder="Saisissez votre question..."
+                      className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                    <button
+                      type="submit"
+                      className="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-medium transition-colors"
+                    >
+                      Ajouter
+                    </button>
+                  </div>
+                </form>
 
-              <div className="mb-6">
-                <label className="block text-gray-700 font-semibold mb-3">
-                  Question :
-                </label>
-                <input
-                  type="text"
-                  value={question}
-                  onChange={handleQuestionChange}
-                  placeholder="Entrez votre question..."
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-lg"
-                />
-              </div>
+                {/* Liste des tâches */}
+                <div className="space-y-4">
+                  {tasks.length === 0 ? (
+                    <p className="text-center text-gray-500 py-4">Aucune question ajoutée pour le moment !</p>
+                  ) : (
+                    tasks.map(task => (
+                      <div
+                        key={task.id}
+                        className={`p-4 border rounded-lg transition-all ${task.isCorrect ? 'bg-green-50 border-green-300 ring-2 ring-green-400' : 'bg-white border-gray-200'
+                          }`}
+                      >
+                        {/* Texte de la tâche */}
+                        <div className="text-gray-800 mb-3 font-medium">
+                          {task.text}
+                        </div>
 
-              <div className="mb-6">
-                <label className="block text-gray-700 font-semibold mb-3">
-                  Réponses :
-                </label>
-                <div className="space-y-3">
-                  {answers.map((answer, index) => (
-                    <div key={index} className="flex items-center space-x-3">
-                      <input
-                        type="radio"
-                        name="correctAnswer"
-                        checked={correctAnswer === index}
-                        onChange={() => handleCorrectAnswerChange(index)}
-                        className="h-5 w-5 text-blue-500"
-                        disabled={answer.trim() === ''}
-                      />
-                      <input
-                        type="text"
-                        value={answer}
-                        onChange={(e) => handleAnswerChange(index, e.target.value)}
-                        placeholder={`Réponse ${index + 1}`}
-                        className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      />
-                      {answer.trim() !== '' && correctAnswer === index && (
-                        <span className="text-green-500 text-sm font-medium whitespace-nowrap">
-                          ✓ Correcte
-                        </span>
-                      )}
-                    </div>
-                  ))}
+                        {/* Section des boutons d'action */}
+                        <div className="flex flex-wrap gap-2 pt-3 border-t border-gray-100">
+                          {/* Indicateur de "bonne réponse" */}
+                          {task.isCorrect && (
+                            <span className="bg-green-500 text-white text-xs font-medium px-3 py-1 rounded-full flex items-center">
+                              <svg className="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                              </svg>
+                              Bonne réponse
+                            </span>
+                          )}
+
+                          {/* Bouton pour sélectionner comme "bonne réponse" */}
+                          <button
+                            onClick={() => selectAsCorrect(task)}
+                            className={`px-4 py-2 rounded text-sm font-medium transition-colors flex items-center ${task.isCorrect
+                                ? 'bg-green-500 text-white hover:bg-green-600'
+                                : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                              }`}
+                          >
+                            <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                            </svg>
+                            {task.isCorrect ? 'Sélectionnée' : 'Sélectionner'}
+                          </button>
+
+                          {/* Bouton de suppression */}
+                          <button
+                            onClick={() => deleteTask(task.id)}
+                            className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded text-sm font-medium transition-colors flex items-center"
+                          >
+                            <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                            Supprimer
+                          </button>
+                        </div>
+                      </div>
+                    ))
+                  )}
                 </div>
-              </div>
 
-              <div className="flex space-x-3">
-                <button
-                  onClick={handleAddQuiz}
-                  className="flex-1 bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 px-4 rounded-lg transition duration-200"
-                >
-                  Ajouter le Quiz
-                </button>
-                <button
-                  onClick={clearForm}
-                  className="px-4 py-3 border border-gray-300 text-gray-700 font-semibold rounded-lg hover:bg-gray-100 transition duration-200"
-                >
-                  Effacer
-                </button>
+                {/* Bouton de création du quiz */}
+                {tasks.length > 0 && (
+                  <div className="mt-6 pt-4 border-t border-gray-200">
+                    <div className="flex justify-between items-center">
+                      <div className="text-sm text-gray-600">
+                        <span className="mr-4">Total: {tasks.length} question(s)</span>
+                        <span className="text-green-600 font-medium">
+                          Bonnes réponses: {tasks.filter(t => t.isCorrect).length}
+                        </span>
+                      </div>
+                      <button
+                        onClick={createQuiz}
+                        className="bg-green-500 hover:bg-green-600 text-white px-6 py-2 rounded-lg font-medium transition-colors flex items-center"
+                      >
+                        <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                        </svg>
+                        Créer le Quiz
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
 
-            {/* Colonne droite - Liste des quiz */}
-            <div className="bg-gray-50 p-6 rounded-lg shadow-md">
-              <div className="flex justify-between items-center mb-6">
-                <h2 className="text-xl font-bold text-gray-800 border-b pb-2">
-                  Quiz Créés ({quizzes.length})
-                </h2>
-                {quizzes.length > 0 && (
-                  <span className="text-sm text-gray-500">
-                    {quizzes.length} question{quizzes.length > 1 ? 's' : ''}
-                  </span>
-                )}
-              </div>
-
+            {/* AJOUTER ICI L'AFFICHAGE DU QUIZ OBTENU APRES LA CREATION */}
+            <div id="quiz-created-section" className="mt-8">
+              <h2 className="text-xl font-bold text-gray-800 mb-4">Quiz Créés</h2>
+              
               {quizzes.length === 0 ? (
-                <div className="text-center py-12">
-                  <div className="text-gray-400 text-6xl mb-4">📝</div>
-                  <p className="text-gray-500 text-lg">Aucun quiz créé pour le moment</p>
-                  <p className="text-gray-400 text-sm mt-2">
-                    Commencez par créer votre premier quiz !
-                  </p>
+                <div className="bg-gray-50 rounded-lg p-8 text-center">
+                  <svg className="w-12 h-12 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                  <p className="text-gray-500">Aucun quiz créé pour le moment.</p>
+                  <p className="text-gray-400 text-sm mt-2">Créez votre premier quiz en ajoutant des questions ci-dessus.</p>
                 </div>
               ) : (
-                <div className="space-y-4 max-h-[500px] overflow-y-auto pr-2">
-                  {quizzes.map((quiz) => (
-                    <div key={quiz.id} className="bg-white p-4 rounded-lg border border-gray-200 hover:shadow-md transition duration-200">
-                      <div className="flex justify-between items-start mb-3">
-                        <h3 className="font-semibold text-gray-800 flex-1 pr-4">
-                          {quiz.question}
-                        </h3>
+                <div className="space-y-6">
+                  {quizzes.map(quiz => (
+                    <div key={quiz.id} className="bg-white rounded-2xl shadow-lg p-6 border border-gray-200">
+                      <div className="flex justify-between items-start mb-4">
+                        <div>
+                          <h3 className="text-lg font-bold text-gray-800">{quiz.titre}</h3>
+                          <p className="text-sm text-gray-600">Cours: {titreCours} (ID: {quiz.idCours})</p>
+                          <p className="text-xs text-gray-500">Créé le: {quiz.dateCreation}</p>
+                        </div>
                         <button
-                          onClick={() => handleDeleteQuiz(quiz.id)}
-                          className="text-red-500 hover:text-red-700 font-medium text-sm whitespace-nowrap"
+                          onClick={() => deleteQuiz(quiz.id)}
+                          className="bg-red-500 hover:bg-red-600 text-white p-2 rounded-lg transition-colors"
+                          title="Supprimer le quiz"
                         >
-                          Supprimer
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                          </svg>
                         </button>
                       </div>
-
-                      <div className="space-y-2">
-                        {quiz.answers.map((answer, index) => (
+                      
+                      <div className="space-y-3">
+                        {quiz.questions.map((q, index) => (
                           <div
-                            key={index}
-                            className={`p-2 rounded-md border ${index === quiz.correctAnswer
+                            key={q.id}
+                            className={`p-3 rounded-lg border ${q.estCorrecte
                                 ? 'bg-green-50 border-green-200'
                                 : 'bg-gray-50 border-gray-200'
                               }`}
                           >
-                            <div className="flex items-center">
-                              {index === quiz.correctAnswer && (
-                                <span className="text-green-500 font-bold mr-2">✓</span>
+                            <div className="flex items-start">
+                              <span className="font-medium text-gray-700 mr-2">{index + 1}.</span>
+                              <span className="text-gray-800 flex-1">{q.question}</span>
+                              {q.estCorrecte && (
+                                <span className="bg-green-500 text-white text-xs px-2 py-1 rounded-full ml-2 flex items-center">
+                                  <svg className="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                                  </svg>
+                                  Bonne réponse
+                                </span>
                               )}
-                              <span className={
-                                index === quiz.correctAnswer
-                                  ? 'text-green-700 font-medium'
-                                  : 'text-gray-700'
-                              }>
-                                {answer}
-                              </span>
                             </div>
                           </div>
                         ))}
                       </div>
-
-                      <div className="mt-3 text-xs text-gray-500 flex justify-between items-center">
-                        <span>
-                          Réponse correcte: <strong>{quiz.answers[quiz.correctAnswer]}</strong>
-                        </span>
-                        <span className="text-gray-400">
-                          {quiz.answers.length} réponse{quiz.answers.length > 1 ? 's' : ''}
-                        </span>
+                      
+                      <div className="mt-4 pt-4 border-t border-gray-200">
+                        <div className="flex justify-between text-sm text-gray-600">
+                          <span>Total: {quiz.questions.length} questions</span>
+                          <span className="text-green-600 font-medium">
+                            Questions avec bonne réponse: {quiz.questions.filter(q => q.estCorrecte).length}
+                          </span>
+                        </div>
                       </div>
                     </div>
                   ))}
                 </div>
               )}
-            </div>
-          </div>
-
-          {/* Boutons d'action en bas */}
-          <div className="mt-8 pt-6 border-t border-gray-200 flex justify-between">
-            <button
-              onClick={clearForm}
-              className="px-6 py-2 border border-gray-300 text-gray-700 font-semibold rounded-lg hover:bg-gray-100 transition duration-200"
-            >
-              Tout effacer
-            </button>
-            <div className="flex space-x-3">
-              <button
-                onClick={onClose}
-                className="px-6 py-2 border border-gray-300 text-gray-700 font-semibold rounded-lg hover:bg-gray-100 transition duration-200"
-              >
-                Fermer
-              </button>
-              <button
-                onClick={() => {
-                  if (quizzes.length > 0) {
-                    setMessage(`Quiz sauvegardé ! ${quizzes.length} question${quizzes.length > 1 ? 's' : ''} créée${quizzes.length > 1 ? 's' : ''}`);
-                  }
-                  onClose();
-                }}
-                className="px-6 py-2 bg-green-500 hover:bg-green-600 text-white font-semibold rounded-lg transition duration-200"
-              >
-                Sauvegarder et Fermer
-              </button>
             </div>
           </div>
         </div>

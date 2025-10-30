@@ -4,7 +4,7 @@ import axios from 'axios';
 
 import Quiz from './Quiz';
 
-const Creations = ({}) => {
+const Creations = ({ }) => {
     // États pour les cours
     const [cours, setCours] = useState([])
     const [loading, setLoading] = useState(false)
@@ -27,6 +27,8 @@ const Creations = ({}) => {
     // pour le quiz
 
     const [showQuiz, setShowQuiz] = useState(false);
+    const [quizCours, setQuizCours] = useState(null);
+    // const []
 
     const [coursChoisit, setCoursChoisit] = useState({
         id: null,
@@ -498,9 +500,12 @@ const Creations = ({}) => {
             )}
 
 
-                 {showQuiz && <Quiz onClose={() => setShowQuiz(false)} />}
-           
 
+            {showQuiz && <Quiz onClose={() => setShowQuiz(false)} titreCours={coursChoisit.titre} idCours={coursChoisit.id} />}
+
+
+
+            {/* INTERFACE GRAPHIQUE */}
             <div className="max-w-6xl mx-auto">
                 {/* En-tête */}
                 <div className="text-center mb-8">
@@ -648,8 +653,8 @@ const Creations = ({}) => {
                                 {/* Message de statut avec timer */}
                                 {message && (
                                     <div className={`p-3 rounded-lg border-l-4 ${message.includes('succès')
-                                            ? 'bg-blue-50 text-blue-800 border-blue-500'
-                                            : 'bg-red-50 text-red-800 border-red-500'
+                                        ? 'bg-blue-50 text-blue-800 border-blue-500'
+                                        : 'bg-red-50 text-red-800 border-red-500'
                                         } relative`}>
                                         <div className="flex items-center justify-between">
                                             <div className="flex items-center">
